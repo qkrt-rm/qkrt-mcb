@@ -44,6 +44,7 @@
 #include "tap/architecture/clock.hpp"
 
 #include "control/robots/robot.hpp"
+#include "control/chassis/ina260_sensor.hpp" 
 
 static constexpr float IMU_SAMPLE_FREQUENCY = 500;
 static constexpr float MAHONY_KP = 0.5f;
@@ -54,6 +55,8 @@ tap::arch::PeriodicMilliTimer sendMotorTimeout(2);
 
 // Create instance of a robot object
 control::Robot robot(*DoNotUse_getDrivers());
+// Create instance for ina260 sensor
+sensors::Ina260CurrentSensor ina260Sensor;
 
 // Place any sort of input/output initialization here. For example, place
 // serial init stuff here.
@@ -117,11 +120,18 @@ static void initializeIo(Drivers *drivers)
     drivers->bmi088.initialize(IMU_SAMPLE_FREQUENCY, MAHONY_KP, MAHONY_KI);
     drivers->bmi088.setCalibrationSamples(2000);
     drivers->bmi088.requestCalibration();
-    drivers->refSerial.initialize();            //COMMENT FOR UART SERIAL  
+    // drivers->refSerial.initialize();            //COMMENT FOR UART SERIAL  
     drivers->terminalSerial.initialize();
     drivers->schedulerTerminalHandler.init();
     drivers->djiMotorTerminalSerialHandler.init();
     drivers->visionCoprocessor.initialize();
+
+    //ADDED IN - Review
+    // Set up I2C2 for the INA260 current sensor
+    using namespace modm::literals;  // lets us write 100_kHz
+    using I2c = modm::platform::I2cMaster2;
+    I2c::connect<modm::platform::GpioF0::Sda, modm::platform::GpioF1::Scl>();  // route PF0 (SDA) and PF1 (SCL) to I2C2
+    I2c::initialize<Board::SystemClock, 100_kHz>();  // start I2C2 at 100 kHz (board max is 400 kHz)
 }
 
 static void updateIo(Drivers *drivers)
@@ -130,7 +140,18 @@ static void updateIo(Drivers *drivers)
     tap::motorsim::SimHandler::updateSims();
 #endif
     drivers->canRxHandler.pollCanData();        
-    drivers->refSerial.updateSerial();          //COMMENT FOR UART SERIAL
+    // drivers->refSerial.updateSerial();          //COMMENT FOR UART SERIAL
+
+    //ADDED IN - Review
+    // INA260 current sensor print test
+    ina260Sensor.update();
+    drivers->logger.printf("conn=%d | I=%.1f mA | V=%.1f mV\n",
+        ina260Sensor.isConnected(),
+        static_cast<double>(ina260Sensor.getCurrentMa()),
+        static_cast<double>(ina260Sensor.getVoltageMv()));
+    drivers->logger.delay(500);
+    //ADDED IN - Review  
+
     drivers->remote.read();                     
     drivers->bmi088.read();                     
     drivers->visionCoprocessor.updateSerial();     
