@@ -44,7 +44,7 @@
 #include "tap/architecture/clock.hpp"
 
 #include "control/robots/robot.hpp"
-#include "control/chassis/ina260_sensor.hpp" 
+#include "control/chassis/ina260_sensor.hpp"
 
 static constexpr float IMU_SAMPLE_FREQUENCY = 500;
 static constexpr float MAHONY_KP = 0.5f;
@@ -145,12 +145,12 @@ static void updateIo(Drivers *drivers)
     //ADDED IN - Review
     // INA260 current sensor print test
     ina260Sensor.update();
-    drivers->logger.printf("conn=%d | I=%.1f mA | V=%.1f mV\n",
+    drivers->logger.printf("conn=%d | I=%.1f mA | V=%.1f mV\r\n",
         ina260Sensor.isConnected(),
         static_cast<double>(ina260Sensor.getCurrentMa()),
         static_cast<double>(ina260Sensor.getVoltageMv()));
-    drivers->logger.delay(500);
-    //ADDED IN - Review  
+    drivers->logger.delay(200);
+    //ADDED IN - Review
 
     drivers->remote.read();                     
     drivers->bmi088.read();                     
