@@ -72,7 +72,7 @@ private:
     inline float mpsToRps(float mps) const
     {
         static constexpr float GEAR_RATIO = 19.0f;
-        static constexpr float WHEEL_DIAMETER_M = 0.076f;
+        static constexpr float WHEEL_DIAMETER_M = 0.152f;
         static constexpr float WHEEL_RADIUS_M = WHEEL_DIAMETER_M / 2.0f;
 
         float wheelOmega = mps / WHEEL_RADIUS_M;
