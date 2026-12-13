@@ -76,7 +76,6 @@ private:
         static constexpr float WHEEL_RADIUS_M = WHEEL_DIAMETER_M / 2.0f;
 
         float wheelOmega = mps / WHEEL_RADIUS_M;
-
         return wheelOmega * GEAR_RATIO;
     }
     
